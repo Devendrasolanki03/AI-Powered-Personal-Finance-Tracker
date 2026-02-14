@@ -14,6 +14,7 @@ import com.example.demo.exception.InvalidRequestException;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtUtil;
 
+
 @Service
 @Transactional
 public class AuthService {
@@ -22,7 +23,6 @@ public class AuthService {
     private final PasswordEncoder encoder;
     private final JwtUtil jwt;
 
-    // ✅ CONSTRUCTOR INJECTION (FIX)
     public AuthService(UserRepository repo,
                        PasswordEncoder encoder,
                        JwtUtil jwt) {
@@ -31,6 +31,7 @@ public class AuthService {
         this.jwt = jwt;
     }
 
+    // ================= REGISTER =================
     public void register(RegisterRequestDTO dto) {
 
         String email = dto.getEmail().toLowerCase().trim();
@@ -42,17 +43,21 @@ public class AuthService {
         User user = new User();
         user.setName(dto.getName().trim());
         user.setEmail(email);
+
+        // 🔐 Encrypt password
         user.setPassword(encoder.encode(dto.getPassword()));
 
-        // ✅ MAP LOCATION FIELDS
+        // Location
         user.setCity(dto.getCity());
         user.setState(dto.getState());
         user.setCountry(dto.getCountry());
 
-     // 🔒 DEFAULT ROLE — BACKEND DECIDES
+        // 🔒 Backend decides role
         user.setRole(Role.USER);
 
-
+        // 🔥 IMPORTANT for OAuth future
+        user.setProvider("LOCAL");
+        user.setProviderId(null);
 
         repo.save(user);
     }
@@ -69,6 +74,14 @@ public class AuthService {
 
         String token = jwt.generateToken(user.getEmail(), user.getRole());
 
-        return new AuthResponseDTO(token, "Login successful");
+        return new AuthResponseDTO(
+                token,
+                "Login successful",
+                user.getName(),
+                user.getEmail(),
+                user.getRole().name(),
+                user.getProvider()
+        );
     }
+
 }

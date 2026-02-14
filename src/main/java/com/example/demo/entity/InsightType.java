@@ -4,5 +4,6 @@ public enum InsightType {
     SAVINGS,
     BUDGET,
     WARNING,
-    ANALYSIS
+    ANALYSIS, 
+    ALERT
 }

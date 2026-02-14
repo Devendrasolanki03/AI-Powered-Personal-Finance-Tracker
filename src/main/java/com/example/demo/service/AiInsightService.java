@@ -138,14 +138,16 @@ public class AiInsightService {
         return "User location is not specified. Give general Indian financial advice.";
     }
 
-    // ================= MAPPER =================
-    private AiInsightResponseDTO mapToDTO(AiInsight insight) {
+ 
 
-        return new AiInsightResponseDTO(
-                insight.getInsightId(),
-                insight.getInsightText(),
-                insight.getInsightType(),
-                insight.getCreatedAt()
-        );
-    }
+    	private AiInsightResponseDTO mapToDTO(AiInsight insight) {
+
+    	    return new AiInsightResponseDTO(
+    	            insight.getInsightId(),
+    	            insight.getInsightText(),
+    	            insight.getInsightType(),
+    	            insight.getCreatedAt().atStartOfDay() // ✅ FIX
+    	    );
+    	}
+
 }

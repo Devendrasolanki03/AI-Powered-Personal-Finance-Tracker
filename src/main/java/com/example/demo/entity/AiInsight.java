@@ -1,8 +1,6 @@
 package com.example.demo.entity;
 
-
-
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,11 +20,12 @@ public class AiInsight {
     @Column(columnDefinition = "TEXT", nullable = false)
     private String insightText;
 
-
     @Enumerated(EnumType.STRING)
     private InsightType insightType;   // SAVINGS / BUDGET / WARNING / ANALYSIS
 
-    private LocalDateTime createdAt;
+    // ✅ CHANGED: LocalDateTime → LocalDate for repository query compatibility
+    @Column(nullable = false, updatable = false)
+    private LocalDate createdAt;
 
     // ================= RELATIONSHIPS =================
 
@@ -40,7 +39,9 @@ public class AiInsight {
     private Category category;
 
     @PrePersist
-    void onCreate() {
-        this.createdAt = LocalDateTime.now();
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = LocalDate.now();
+        }
     }
 }

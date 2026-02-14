@@ -11,6 +11,7 @@ import com.example.demo.service.AiInsightService;
 
 @RestController
 @RequestMapping("/api/ai-insights")
+@CrossOrigin(origins = "http://localhost:3000")
 public class AiInsightController {
 
     private final AiInsightService aiInsightService;

@@ -1,7 +1,6 @@
 package com.example.demo.controller;
 
 import jakarta.validation.Valid;
-
 import java.security.Principal;
 import java.util.List;
 
@@ -9,14 +8,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import com.example.demo.dto.ExpenseRequestDTO;
 import com.example.demo.dto.ExpenseResponseDTO;
 import com.example.demo.dto.IncomeDTO;
-import com.example.demo.entity.Expense;
-import com.example.demo.entity.Income;
 import com.example.demo.service.FinanceService;
 
 @RestController
 @RequestMapping("/api/finance")
+@CrossOrigin(origins = "http://localhost:3000")
 public class FinanceController {
 
     private final FinanceService financeService;
@@ -27,31 +26,40 @@ public class FinanceController {
 
     // ---------------- ADD INCOME ----------------
     @PostMapping("/income")
-    public ResponseEntity<Income> addIncome(
+    public ResponseEntity<?> addIncome(
             Principal principal,
             @Valid @RequestBody IncomeDTO dto) {
 
-        Income income = financeService.addIncome(principal.getName(), dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(income);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(financeService.addIncome(principal.getName(), dto));
+    }
+
+    // ✅ ADD THIS - GET ALL INCOMES
+    @GetMapping("/incomes")
+    public ResponseEntity<?> getIncomes(Principal principal) {
+        return ResponseEntity.ok(
+                financeService.getIncomes(principal.getName())
+        );
     }
 
     // ---------------- ADD EXPENSE ----------------
     @PostMapping("/expense")
-    public ResponseEntity<Expense> addExpense(
+    public ResponseEntity<?> addExpense(
             Principal principal,
-            @Valid @RequestBody ExpenseResponseDTO dto) {
+            @Valid @RequestBody ExpenseRequestDTO dto) {
 
-        Expense expense = financeService.addExpense(principal.getName(), dto);
-        return ResponseEntity.status(HttpStatus.CREATED).body(expense);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(financeService.addExpense(principal.getName(), dto));
     }
 
     // ---------------- GET EXPENSES ----------------
     @GetMapping("/expenses")
-    public ResponseEntity<List<Expense>> getExpenses(Principal principal) {
+    public ResponseEntity<List<ExpenseResponseDTO>> getExpenses(Principal principal) {
 
-        List<Expense> expenses =
-                financeService.getExpenses(principal.getName());
-
-        return ResponseEntity.ok(expenses);
+        return ResponseEntity.ok(
+                financeService.getExpenses(principal.getName())
+        );
     }
 }

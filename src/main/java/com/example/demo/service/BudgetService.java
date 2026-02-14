@@ -12,17 +12,13 @@ import com.example.demo.entity.Budget;
 import com.example.demo.entity.Category;
 import com.example.demo.entity.User;
 import com.example.demo.exception.ResourceNotFoundException;
+import com.example.demo.exception.UnauthorizedAccessException;
 import com.example.demo.repository.BudgetRepository;
 import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.UserRepository;
 
 
 
-import org.springframework.stereotype.Service;
-
-import com.example.demo.entity.*;
-import com.example.demo.exception.ResourceNotFoundException;
-import com.example.demo.repository.*;
 
 
 @Service
@@ -92,7 +88,8 @@ public class BudgetService {
                 .orElseThrow(() -> new ResourceNotFoundException("Budget not found"));
 
         if (!budget.getUser().getEmail().equals(email)) {
-            throw new RuntimeException("Unauthorized access");
+        	throw new UnauthorizedAccessException("You are not allowed to modify this budget");
+
         }
 
         budgetRepo.delete(budget);
