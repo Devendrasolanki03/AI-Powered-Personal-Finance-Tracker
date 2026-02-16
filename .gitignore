@@ -31,3 +31,22 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Logs
+*.log
+
+# Env / Secrets (VERY IMPORTANT)
+.env
+application-prod.properties
+application-dev.properties
+
+# Jar / Build
+*.jar
+*.war
+
+# Node (agar React same repo me ho)
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
