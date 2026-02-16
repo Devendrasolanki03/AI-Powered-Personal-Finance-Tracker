@@ -1,6 +1,11 @@
+
 package com.example.demo.entity;
 
 import java.time.LocalDate;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -40,6 +45,20 @@ public class User {
     // ✅ ADMIN PANEL REQUIREMENT - User status
     @Column(length = 20)
     private String status = "ACTIVE"; // ACTIVE, BLOCKED, INACTIVE
+
+    // ✅ RELATIONSHIPS - For cascade delete when admin deletes user
+    @JsonIgnore
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Expense> expenses;
+    @JsonIgnore
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Income> incomes;
+    @JsonIgnore
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Budget> budgets;
+    @JsonIgnore
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<AiInsight> aiInsights;
 
     // ================= CONSTRUCTORS =================
 
@@ -160,12 +179,44 @@ public class User {
         this.createdAt = createdAt;
     }
 
-    // ✅ STATUS GETTER/SETTER
     public String getStatus() {
         return status;
     }
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    // ✅ RELATIONSHIP GETTERS & SETTERS
+    public List<Expense> getExpenses() {
+        return expenses;
+    }
+
+    public void setExpenses(List<Expense> expenses) {
+        this.expenses = expenses;
+    }
+
+    public List<Income> getIncomes() {
+        return incomes;
+    }
+
+    public void setIncomes(List<Income> incomes) {
+        this.incomes = incomes;
+    }
+
+    public List<Budget> getBudgets() {
+        return budgets;
+    }
+
+    public void setBudgets(List<Budget> budgets) {
+        this.budgets = budgets;
+    }
+
+    public List<AiInsight> getAiInsights() {
+        return aiInsights;
+    }
+
+    public void setAiInsights(List<AiInsight> aiInsights) {
+        this.aiInsights = aiInsights;
     }
 }

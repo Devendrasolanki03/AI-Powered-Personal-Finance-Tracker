@@ -19,4 +19,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     // Optional (used for filtering)
     List<Category> findByType(CategoryType type);
+    
+    
+   
 }

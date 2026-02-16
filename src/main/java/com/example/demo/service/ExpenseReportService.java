@@ -81,5 +81,11 @@ public class ExpenseReportService {
 
         return dto;
     }
+    public void deleteExpense(Long id) {
+        if (!expenseRepo.existsById(id)) {
+            throw new RuntimeException("Expense not found with id: " + id);
+        }
+        expenseRepo.deleteById(id);
+    }
 
 }

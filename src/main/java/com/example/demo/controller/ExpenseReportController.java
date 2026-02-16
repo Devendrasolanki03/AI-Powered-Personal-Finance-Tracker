@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.demo.dto.ExpenseResponseDTO;
@@ -73,5 +74,12 @@ public class ExpenseReportController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
 
         return expenseReportService.getCategorySummary(email, startDate, endDate);
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteExpense(@PathVariable Long id) {
+
+    	expenseReportService.deleteExpense(id);
+
+        return ResponseEntity.ok("Expense deleted successfully");
     }
 }

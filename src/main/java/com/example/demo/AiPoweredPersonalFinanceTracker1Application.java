@@ -6,10 +6,13 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import jakarta.annotation.PostConstruct;
 
+import org.springframework.data.web.config.EnableSpringDataWebSupport;
+
+import static org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerializationMode.VIA_DTO;
 @SpringBootApplication
 @ComponentScan("com.example.demo")
+@EnableSpringDataWebSupport(pageSerializationMode = VIA_DTO)
 public class AiPoweredPersonalFinanceTracker1Application {
 
 	public static void main(String[] args) {

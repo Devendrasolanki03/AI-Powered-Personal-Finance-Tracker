@@ -62,4 +62,5 @@ public class FinanceController {
                 financeService.getExpenses(principal.getName())
         );
     }
+    
 }

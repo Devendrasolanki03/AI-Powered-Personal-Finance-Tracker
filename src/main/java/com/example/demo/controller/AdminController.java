@@ -1,121 +1,82 @@
-//package com.example.demo.controller;
-//
-//
-//
-//import java.util.List;
-//
-//
-//import org.springframework.beans.factory.annotation.Autowired;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.security.access.prepost.PreAuthorize;
-//import org.springframework.web.bind.annotation.*;
-//
-//import com.example.demo.entity.User;
-//import com.example.demo.service.UserService;
-//
-//@RestController
-//@RequestMapping("/admin")
-//public class AdminController {
-//	@Autowired
-//	private UserService service;
-//	
-//    @PreAuthorize("hasRole('ADMIN')")
-//    @GetMapping("/dashboard")
-//    public String adminDashboard() {
-//        return "Admin Dashboard Accessed";
-//    }
-//    @PreAuthorize("hasRole('ADMIN')")
-//    @GetMapping("/allusers")
-//    public ResponseEntity<List<User>> getAllUsers() {
-//        List<User> list = service.getAllUsers();
-//
-//        if (list.isEmpty()) {
-//            return ResponseEntity.noContent().build(); 
-//        }
-//
-//        return ResponseEntity.ok(list);
-//    }
-//    // ADMIN
-//    @PreAuthorize("hasRole('ADMIN')")
-//    @GetMapping("/{id}")
-//    public User getUser(@PathVariable Long id) {
-//        return service.getUserById(id);
-//    }
-//
-//   
-//
-//    // ADMIN
-//    @PreAuthorize("hasRole('ADMIN')")
-//    @PutMapping("/{id}")
-//    public User updateUser(@PathVariable Long id,
-//                           @RequestBody User user) {
-//        return service.updateUser(id, user);
-//    }
-//
-//   
-//    @PreAuthorize("hasRole('ADMIN')")
-//    @DeleteMapping("/{id}")
-//    public String deleteUser(@PathVariable Long id) {
-//        service.deleteUser(id);
-//        return "User deleted successfully";
-//    }
-//
-//}
 package com.example.demo.controller;
 
-import java.util.List;
+import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import com.example.demo.entity.User;
-import com.example.demo.service.UserService;
+import com.example.demo.dto.UserDetailsDTO;
+import com.example.demo.service.AdminUsersService;
 
 @RestController
-@RequestMapping("/api/admin")
-@CrossOrigin(origins = "http://localhost:3000")
+@RequestMapping("/api/admin/users")
+@CrossOrigin(origins = "http://localhost:3000")  // ✅ CORS should be before PreAuthorize
 public class AdminController {
 
-    @Autowired
-    private UserService service;
+    private final AdminUsersService usersService;
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/dashboard")
-    public String adminDashboard() {
-        return "Admin Dashboard Accessed";
+    public AdminController(AdminUsersService usersService) {
+        this.usersService = usersService;
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/allusers")
-    public ResponseEntity<List<User>> getAllUsers() {
-        List<User> list = service.getAllUsers();
+    /**
+     * Get all users with pagination, search, and filter
+     */
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")  // ✅ Method level
+    public ResponseEntity<Page<UserDetailsDTO>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String status) {
 
-        if (list.isEmpty()) {
-            return ResponseEntity.noContent().build();
-        }
+        Page<UserDetailsDTO> users = usersService.getAllUsers(
+            PageRequest.of(page, size), search, status);
 
-        return ResponseEntity.ok(list);
+        return ResponseEntity.ok(users);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    /**
+     * Get user details by ID
+     */
     @GetMapping("/{id}")
-    public User getUser(@PathVariable Long id) {
-        return service.getUserById(id);
+    @PreAuthorize("hasRole('ADMIN')")  // ✅ Method level
+    public ResponseEntity<UserDetailsDTO> getUserDetails(@PathVariable Long id) {
+        UserDetailsDTO user = usersService.getUserDetails(id);
+        return ResponseEntity.ok(user);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @PutMapping("/{id}")
-    public User updateUser(@PathVariable Long id, @RequestBody User user) {
-        return service.updateUser(id, user);
+    /**
+     * Block a user
+     */
+    @PutMapping("/{id}/block")
+    @PreAuthorize("hasRole('ADMIN')")  // ✅ Method level
+    public ResponseEntity<Map<String, Object>> blockUser(@PathVariable Long id) {
+        Map<String, Object> response = usersService.blockUser(id);
+        return ResponseEntity.ok(response);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    /**
+     * Unblock a user
+     */
+    @PutMapping("/{id}/unblock")
+    @PreAuthorize("hasRole('ADMIN')")  // ✅ Method level
+    public ResponseEntity<Map<String, Object>> unblockUser(@PathVariable Long id) {
+        Map<String, Object> response = usersService.unblockUser(id);
+        return ResponseEntity.ok(response);
+    }
+
+    /**
+     * Delete a user permanently
+     * ⚠️ This will delete all user data (expenses, incomes, etc.)
+     */
     @DeleteMapping("/{id}")
-    public String deleteUser(@PathVariable Long id) {
-        service.deleteUser(id);
-        return "User deleted successfully";
+    @PreAuthorize("hasRole('ADMIN')")  // ✅ Method level
+    public ResponseEntity<Map<String, Object>> deleteUser(@PathVariable Long id) {
+        Map<String, Object> response = usersService.deleteUser(id);
+        return ResponseEntity.ok(response);
     }
 }
-
