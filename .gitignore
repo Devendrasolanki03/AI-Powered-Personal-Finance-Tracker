@@ -50,3 +50,6 @@ node_modules/
 # OS files
 .DS_Store
 Thumbs.db
+application.properties
+application-prod.properties
+.env
